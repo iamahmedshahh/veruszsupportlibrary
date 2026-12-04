@@ -10,20 +10,28 @@ import {
   type UniffiForeignFutureDroppedCallbackStruct,
 } from './veruszsupportmobile-ffi'
 import {
+  type FfiConverter,
   type UniffiByteArray,
+  type UniffiGcObject,
+  type UniffiHandle,
+  type UniffiObjectFactory,
   AbstractFfiConverterByteArray,
   Cursor,
   FfiConverterArray,
   FfiConverterArrayBuffer,
   FfiConverterBool,
   FfiConverterFloat64,
+  FfiConverterObject,
   FfiConverterOptional,
   FfiConverterUInt32,
   FfiConverterUInt8,
   RustBuffer,
+  UniffiAbstractObject,
   UniffiError,
   UniffiInternalError,
   UniffiRustCaller,
+  destructorGuardSymbol,
+  pointerLiteralSymbol,
   uniffiCreateFfiConverterString,
   uniffiCreateRecord,
   uniffiTypeNameSymbol,
@@ -142,6 +150,107 @@ export function limits(): Limits {
   } finally {
     nativeModule().rustbuffer_free(__rb)
   }
+}
+
+/**
+ * Opens a one-time channel from a random seed that never leaves Rust.
+ */
+export function newChannel(): ChannelLike /*throws*/ {
+  return FfiConverterTypeChannel.lift(
+    uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_func_new_channel(
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    ),
+  )
+}
+
+/**
+ * Opens a channel derived as z_get_encryption_address derives its keys.
+ *
+ * The indices are JS numbers, checked in veruszsupportcore before use.
+ */
+export function openChannel(
+  seed: ArrayBuffer | undefined,
+  spendingKey: ArrayBuffer | undefined,
+  hdIndex: number | undefined,
+  encryptionIndex: number | undefined,
+  fromId: ArrayBuffer | undefined,
+  toId: ArrayBuffer | undefined,
+): ChannelLike /*throws*/ {
+  return FfiConverterTypeChannel.lift(
+    uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_func_open_channel(
+          FfiConverterOptionalBytes.lower(
+            seed,
+            nativeModule().rustbuffer_alloc,
+          ),
+          FfiConverterOptionalBytes.lower(
+            spendingKey,
+            nativeModule().rustbuffer_alloc,
+          ),
+          FfiConverterOptionalFloat64.lower(
+            hdIndex,
+            nativeModule().rustbuffer_alloc,
+          ),
+          FfiConverterOptionalFloat64.lower(
+            encryptionIndex,
+            nativeModule().rustbuffer_alloc,
+          ),
+          FfiConverterOptionalBytes.lower(
+            fromId,
+            nativeModule().rustbuffer_alloc,
+          ),
+          FfiConverterOptionalBytes.lower(
+            toId,
+            nativeModule().rustbuffer_alloc,
+          ),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    ),
+  )
+}
+
+/**
+ * Opens a channel from an ivk and the address it belongs to. `extractable`
+ * lets export_ivk give the ivk back later.
+ */
+export function openChannelFromKeys(
+  ivk: ArrayBuffer,
+  address: ArrayBuffer,
+  extractable: boolean,
+): ChannelLike /*throws*/ {
+  return FfiConverterTypeChannel.lift(
+    uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_func_open_channel_from_keys(
+          FfiConverterArrayBuffer.lower(ivk, nativeModule().rustbuffer_alloc),
+          FfiConverterArrayBuffer.lower(
+            address,
+            nativeModule().rustbuffer_alloc,
+          ),
+          FfiConverterBool.lower(extractable, nativeModule().rustbuffer_alloc),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    ),
+  )
 }
 
 /**
@@ -615,6 +724,268 @@ const FfiConverterTypeVerusZSupportError = (() => {
   return new FFIConverter()
 })()
 
+/**
+ * A channel whose ivk stays in Rust: React Native gets the address and the
+ * data it decrypts, never the key.
+ */
+export interface ChannelLike {
+  /**
+   * The address to encrypt to. It is public, so it is safe to share.
+   */
+  address() /*throws*/ : ArrayBuffer
+  /**
+   * Wipes the ivk. Every later call fails with InvalidInput.
+   */
+  close(): void
+  /**
+   * Decrypts data sent to the channel's address, with the `epk` it came
+   * with.
+   */
+  decryptData(
+    epk: ArrayBuffer,
+    encryptedData: ArrayBuffer,
+  ) /*throws*/ : ArrayBuffer
+  /**
+   * A copy of the ivk, only from a channel opened as extractable.
+   */
+  exportIvk() /*throws*/ : ArrayBuffer
+  /**
+   * The ssk of one message sent to the channel, which opens only that
+   * message. The message must open with the channel first.
+   */
+  exportSsk(
+    epk: ArrayBuffer,
+    encryptedData: ArrayBuffer,
+  ) /*throws*/ : ArrayBuffer
+}
+/**
+ * @deprecated Use `ChannelLike` instead.
+ */
+export type ChannelInterface = ChannelLike
+
+/**
+ * A channel whose ivk stays in Rust: React Native gets the address and the
+ * data it decrypts, never the key.
+ */
+export class Channel extends UniffiAbstractObject implements ChannelLike {
+  readonly [uniffiTypeNameSymbol] = 'Channel'
+  readonly [destructorGuardSymbol]: UniffiGcObject
+  readonly [pointerLiteralSymbol]: UniffiHandle
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super()
+    this[pointerLiteralSymbol] = pointer
+    this[destructorGuardSymbol] = uniffiTypeChannelObjectFactory.bless(pointer)
+  }
+
+  /**
+   * The address to encrypt to. It is public, so it is safe to share.
+   */
+  address(): ArrayBuffer /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_method_channel_address(
+          uniffiTypeChannelObjectFactory.clonePointer(this),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    )
+    try {
+      return FfiConverterArrayBuffer.lift(__rb)
+    } finally {
+      nativeModule().rustbuffer_free(__rb)
+    }
+  }
+
+  /**
+   * Wipes the ivk. Every later call fails with InvalidInput.
+   */
+  close(): void {
+    uniffiCaller.rustCall(
+      /*caller:*/ callStatus => {
+        nativeModule().ubrn_uniffi_veruszsupportmobile_fn_method_channel_close(
+          uniffiTypeChannelObjectFactory.clonePointer(this),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    )
+  }
+
+  /**
+   * Decrypts data sent to the channel's address, with the `epk` it came
+   * with.
+   */
+  decryptData(
+    epk: ArrayBuffer,
+    encryptedData: ArrayBuffer,
+  ): ArrayBuffer /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_method_channel_decrypt_data(
+          uniffiTypeChannelObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(epk, nativeModule().rustbuffer_alloc),
+          FfiConverterArrayBuffer.lower(
+            encryptedData,
+            nativeModule().rustbuffer_alloc,
+          ),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    )
+    try {
+      return FfiConverterArrayBuffer.lift(__rb)
+    } finally {
+      nativeModule().rustbuffer_free(__rb)
+    }
+  }
+
+  /**
+   * A copy of the ivk, only from a channel opened as extractable.
+   */
+  exportIvk(): ArrayBuffer /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ivk(
+          uniffiTypeChannelObjectFactory.clonePointer(this),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    )
+    try {
+      return FfiConverterArrayBuffer.lift(__rb)
+    } finally {
+      nativeModule().rustbuffer_free(__rb)
+    }
+  }
+
+  /**
+   * The ssk of one message sent to the channel, which opens only that
+   * message. The message must open with the channel first.
+   */
+  exportSsk(
+    epk: ArrayBuffer,
+    encryptedData: ArrayBuffer,
+  ): ArrayBuffer /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeVerusZSupportError.lift.bind(
+        FfiConverterTypeVerusZSupportError,
+      ),
+      /*caller:*/ callStatus => {
+        return nativeModule().ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ssk(
+          uniffiTypeChannelObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(epk, nativeModule().rustbuffer_alloc),
+          FfiConverterArrayBuffer.lower(
+            encryptedData,
+            nativeModule().rustbuffer_alloc,
+          ),
+          callStatus,
+        )
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+    )
+    try {
+      return FfiConverterArrayBuffer.lift(__rb)
+    } finally {
+      nativeModule().rustbuffer_free(__rb)
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol]
+    if (ptr !== undefined) {
+      const pointer = uniffiTypeChannelObjectFactory.pointer(this)
+      uniffiTypeChannelObjectFactory.freePointer(pointer)
+      uniffiTypeChannelObjectFactory.unbless(ptr)
+      delete (this as any)[destructorGuardSymbol]
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is Channel {
+    return uniffiTypeChannelObjectFactory.isConcreteType(obj_)
+  }
+}
+
+const uniffiTypeChannelObjectFactory: UniffiObjectFactory<ChannelLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): ChannelLike {
+        const instance = Object.create(Channel.prototype)
+        instance[pointerLiteralSymbol] = pointer
+        instance[destructorGuardSymbol] = this.bless(pointer)
+        instance[uniffiTypeNameSymbol] = 'Channel'
+        return instance
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ status =>
+            nativeModule().ubrn_uniffi_internal_fn_method_channel_ffi__bless_pointer(
+              p,
+              status,
+            ),
+          /*liftString:*/ FfiConverterString.lift,
+        )
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed()
+      },
+
+      pointer(obj_: ChannelLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer()
+        }
+        return (obj_ as any)[pointerLiteralSymbol]
+      },
+
+      clonePointer(obj_: ChannelLike): UniffiHandle {
+        const pointer = this.pointer(obj_)
+        return uniffiCaller.rustCall(
+          /*caller:*/ callStatus =>
+            nativeModule().ubrn_uniffi_veruszsupportmobile_fn_clone_channel(
+              pointer,
+              callStatus,
+            ),
+          /*liftString:*/ FfiConverterString.lift,
+        )
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ callStatus =>
+            nativeModule().ubrn_uniffi_veruszsupportmobile_fn_free_channel(
+              pointer,
+              callStatus,
+            ),
+          /*liftString:*/ FfiConverterString.lift,
+        )
+      },
+
+      isConcreteType(obj_: any): obj_ is ChannelLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === 'Channel'
+        )
+      },
+    }
+  })()
+const FfiConverterTypeChannel = new FfiConverterObject(
+  uniffiTypeChannelObjectFactory,
+)
+
 // FfiConverter for ArrayBuffer | undefined
 const FfiConverterOptionalBytes = new FfiConverterOptional(
   FfiConverterArrayBuffer,
@@ -683,6 +1054,30 @@ function uniffiEnsureInitialized() {
     )
   }
   if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_func_new_channel() !==
+    59708
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_func_new_channel',
+    )
+  }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel() !==
+    57039
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_func_open_channel',
+    )
+  }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys() !==
+    42940
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys',
+    )
+  }
+  if (
     nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address() !==
     21875
   ) {
@@ -690,11 +1085,52 @@ function uniffiEnsureInitialized() {
       'uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address',
     )
   }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_method_channel_address() !==
+    46460
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_method_channel_address',
+    )
+  }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_method_channel_close() !==
+    37656
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_method_channel_close',
+    )
+  }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data() !==
+    55290
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data',
+    )
+  }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_method_channel_export_ivk() !==
+    41658
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_method_channel_export_ivk',
+    )
+  }
+  if (
+    nativeModule().ubrn_uniffi_veruszsupportmobile_checksum_method_channel_export_ssk() !==
+    48361
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      'uniffi_veruszsupportmobile_checksum_method_channel_export_ssk',
+    )
+  }
 }
 
 export default Object.freeze({
   initialize: uniffiEnsureInitialized,
   converters: {
+    FfiConverterTypeChannel,
     FfiConverterTypeChannelKeys,
     FfiConverterTypeEncryptedPayload,
     FfiConverterTypeLimits,

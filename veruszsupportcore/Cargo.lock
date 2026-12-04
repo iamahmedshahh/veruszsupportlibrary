@@ -1206,9 +1206,11 @@ name = "veruszsupportcore"
 version = "1.0.0"
 dependencies = [
  "getrandom",
+ "jubjub",
  "sapling-crypto",
  "secrecy",
  "verus_zfunc",
+ "zcash_note_encryption",
 ]
 
 [[package]]

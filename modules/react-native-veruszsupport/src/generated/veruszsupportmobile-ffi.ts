@@ -168,6 +168,14 @@ interface NativeModuleInterface {
     uniffi_out_err: UniffiRustCallStatus,
   ): void
   ubrn_ffi_veruszsupportmobile_rust_future_free_void(handle: bigint): void
+  ubrn_uniffi_veruszsupportmobile_fn_clone_channel(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): bigint
+  ubrn_uniffi_veruszsupportmobile_fn_free_channel(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): void
   ubrn_uniffi_veruszsupportmobile_fn_func_decrypt_data(
     ivk: Uint8Array,
     epk: Uint8Array,
@@ -187,6 +195,24 @@ interface NativeModuleInterface {
   ubrn_uniffi_veruszsupportmobile_fn_func_limits(
     uniffi_out_err: UniffiRustCallStatus,
   ): Uint8Array
+  ubrn_uniffi_veruszsupportmobile_fn_func_new_channel(
+    uniffi_out_err: UniffiRustCallStatus,
+  ): bigint
+  ubrn_uniffi_veruszsupportmobile_fn_func_open_channel(
+    seed: Uint8Array,
+    spendingKey: Uint8Array,
+    hdIndex: Uint8Array,
+    encryptionIndex: Uint8Array,
+    fromId: Uint8Array,
+    toId: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): bigint
+  ubrn_uniffi_veruszsupportmobile_fn_func_open_channel_from_keys(
+    ivk: Uint8Array,
+    address: Uint8Array,
+    extractable: number,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): bigint
   ubrn_uniffi_veruszsupportmobile_fn_func_z_get_encryption_address(
     seed: Uint8Array,
     spendingKey: Uint8Array,
@@ -197,12 +223,48 @@ interface NativeModuleInterface {
     returnSecret: number,
     uniffi_out_err: UniffiRustCallStatus,
   ): Uint8Array
+  ubrn_uniffi_veruszsupportmobile_fn_method_channel_address(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): Uint8Array
+  ubrn_uniffi_veruszsupportmobile_fn_method_channel_close(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): void
+  ubrn_uniffi_veruszsupportmobile_fn_method_channel_decrypt_data(
+    uniffiSelf: bigint,
+    epk: Uint8Array,
+    encryptedData: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): Uint8Array
+  ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ivk(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): Uint8Array
+  ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ssk(
+    uniffiSelf: bigint,
+    epk: Uint8Array,
+    encryptedData: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): Uint8Array
   ubrn_ffi_veruszsupportmobile_uniffi_contract_version(): number
   ubrn_uniffi_veruszsupportmobile_checksum_func_decrypt_data(): number
   ubrn_uniffi_veruszsupportmobile_checksum_func_encrypt_data(): number
   ubrn_uniffi_veruszsupportmobile_checksum_func_fresh_salt(): number
   ubrn_uniffi_veruszsupportmobile_checksum_func_limits(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_func_new_channel(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys(): number
   ubrn_uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_method_channel_address(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_method_channel_close(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_method_channel_export_ivk(): number
+  ubrn_uniffi_veruszsupportmobile_checksum_method_channel_export_ssk(): number
+  ubrn_uniffi_internal_fn_method_channel_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus,
+  ): UniffiGcObject
   // Codegen call sites use these via `nativeModule().rustbuffer_alloc(...)`
   // and `nativeModule().rustbuffer_free(...)`. The JSI host object exposes
   // them as properties; see `props["rustbuffer_alloc"]` / `props["rustbuffer_free"]`

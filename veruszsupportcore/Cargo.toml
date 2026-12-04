@@ -12,6 +12,11 @@ secrecy = "0.8.0"
 sapling-crypto = { git = "https://github.com/who-biz/sapling-crypto", branch = "ka_agree", package = "sapling-crypto" }
 verus_zfunc = { git = "https://github.com/iamahmedshahh/librustzcash", branch = "ka_agree-security-fixes" }
 
+# version bound to patches, do not update
+
+jubjub = "0.10.0"
+zcash_note_encryption = "0.4.1"
+
 # Same forks as veruszsupportweb. Cargo only reads [patch] from the crate being
 # built, so each crate repeats it.
 [patch.crates-io]

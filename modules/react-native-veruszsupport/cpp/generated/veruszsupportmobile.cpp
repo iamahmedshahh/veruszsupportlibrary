@@ -95,6 +95,22 @@ typedef struct UniffiForeignFutureResultVoid {
 } UniffiForeignFutureResultVoid;
 typedef void (*UniffiForeignFutureCompleteVoid)(
     uint64_t callback_data, UniffiForeignFutureResultVoid result);
+/*handle*/ uint64_t uniffi_veruszsupportmobile_fn_clone_channel(
+    /*handle*/ uint64_t handle, RustCallStatus *uniffi_out_err);
+void uniffi_veruszsupportmobile_fn_free_channel(
+    /*handle*/ uint64_t handle, RustCallStatus *uniffi_out_err);
+RustBuffer uniffi_veruszsupportmobile_fn_method_channel_address(
+    /*handle*/ uint64_t ptr, RustCallStatus *uniffi_out_err);
+void uniffi_veruszsupportmobile_fn_method_channel_close(
+    /*handle*/ uint64_t ptr, RustCallStatus *uniffi_out_err);
+RustBuffer uniffi_veruszsupportmobile_fn_method_channel_decrypt_data(
+    /*handle*/ uint64_t ptr, RustBuffer epk, RustBuffer encrypted_data,
+    RustCallStatus *uniffi_out_err);
+RustBuffer uniffi_veruszsupportmobile_fn_method_channel_export_ivk(
+    /*handle*/ uint64_t ptr, RustCallStatus *uniffi_out_err);
+RustBuffer uniffi_veruszsupportmobile_fn_method_channel_export_ssk(
+    /*handle*/ uint64_t ptr, RustBuffer epk, RustBuffer encrypted_data,
+    RustCallStatus *uniffi_out_err);
 RustBuffer uniffi_veruszsupportmobile_fn_func_decrypt_data(
     RustBuffer ivk, RustBuffer epk, RustBuffer encrypted_data, RustBuffer ssk,
     RustCallStatus *uniffi_out_err);
@@ -105,6 +121,15 @@ RustBuffer
 uniffi_veruszsupportmobile_fn_func_fresh_salt(RustCallStatus *uniffi_out_err);
 RustBuffer
 uniffi_veruszsupportmobile_fn_func_limits(RustCallStatus *uniffi_out_err);
+/*handle*/ uint64_t
+uniffi_veruszsupportmobile_fn_func_new_channel(RustCallStatus *uniffi_out_err);
+/*handle*/ uint64_t uniffi_veruszsupportmobile_fn_func_open_channel(
+    RustBuffer seed, RustBuffer spending_key, RustBuffer hd_index,
+    RustBuffer encryption_index, RustBuffer from_id, RustBuffer to_id,
+    RustCallStatus *uniffi_out_err);
+/*handle*/ uint64_t uniffi_veruszsupportmobile_fn_func_open_channel_from_keys(
+    RustBuffer ivk, RustBuffer address, int8_t extractable,
+    RustCallStatus *uniffi_out_err);
 RustBuffer uniffi_veruszsupportmobile_fn_func_z_get_encryption_address(
     RustBuffer seed, RustBuffer spending_key, RustBuffer hd_index,
     RustBuffer encryption_index, RustBuffer from_id, RustBuffer to_id,
@@ -232,7 +257,15 @@ uint16_t uniffi_veruszsupportmobile_checksum_func_decrypt_data();
 uint16_t uniffi_veruszsupportmobile_checksum_func_encrypt_data();
 uint16_t uniffi_veruszsupportmobile_checksum_func_fresh_salt();
 uint16_t uniffi_veruszsupportmobile_checksum_func_limits();
+uint16_t uniffi_veruszsupportmobile_checksum_func_new_channel();
+uint16_t uniffi_veruszsupportmobile_checksum_func_open_channel();
+uint16_t uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys();
 uint16_t uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address();
+uint16_t uniffi_veruszsupportmobile_checksum_method_channel_address();
+uint16_t uniffi_veruszsupportmobile_checksum_method_channel_close();
+uint16_t uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data();
+uint16_t uniffi_veruszsupportmobile_checksum_method_channel_export_ivk();
+uint16_t uniffi_veruszsupportmobile_checksum_method_channel_export_ssk();
 uint32_t ffi_veruszsupportmobile_uniffi_contract_version();
 }
 
@@ -1635,6 +1668,90 @@ NativeVeruszsupportmobile::NativeVeruszsupportmobile(
                 ->cpp_uniffi_internal_fn_func_ffi__read_string_from_buffer(
                     rt, thisVal, args, count);
           });
+  props["ubrn_uniffi_veruszsupportmobile_fn_clone_channel"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_fn_clone_channel"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_veruszsupportmobile_fn_clone_channel(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_free_channel"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_fn_free_channel"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_veruszsupportmobile_fn_free_channel(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_method_channel_address"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_fn_method_channel_address"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_fn_method_channel_address(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_method_channel_close"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_fn_method_channel_close"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_veruszsupportmobile_fn_method_channel_close(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_method_channel_decrypt_data"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt,
+              "ubrn_uniffi_veruszsupportmobile_fn_method_channel_decrypt_data"),
+          3,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_fn_method_channel_decrypt_data(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ivk"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt,
+              "ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ivk"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_fn_method_channel_export_ivk(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ssk"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt,
+              "ubrn_uniffi_veruszsupportmobile_fn_method_channel_export_ssk"),
+          3,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_fn_method_channel_export_ssk(
+                    rt, thisVal, args, count);
+          });
   props["ubrn_uniffi_veruszsupportmobile_fn_func_decrypt_data"] =
       jsi::Function::createFromHostFunction(
           rt,
@@ -1678,6 +1795,41 @@ NativeVeruszsupportmobile::NativeVeruszsupportmobile(
                  const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_veruszsupportmobile_fn_func_limits(
                 rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_func_new_channel"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_fn_func_new_channel"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_veruszsupportmobile_fn_func_new_channel(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_func_open_channel"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_fn_func_open_channel"),
+          6,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_veruszsupportmobile_fn_func_open_channel(
+                rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_fn_func_open_channel_from_keys"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt,
+              "ubrn_uniffi_veruszsupportmobile_fn_func_open_channel_from_keys"),
+          3,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_fn_func_open_channel_from_keys(
+                    rt, thisVal, args, count);
           });
   props["ubrn_uniffi_veruszsupportmobile_fn_func_z_get_encryption_address"] =
       jsi::Function::createFromHostFunction(
@@ -1738,6 +1890,42 @@ NativeVeruszsupportmobile::NativeVeruszsupportmobile(
             return this->cpp_uniffi_veruszsupportmobile_checksum_func_limits(
                 rt, thisVal, args, count);
           });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_func_new_channel"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_checksum_func_new_channel"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_checksum_func_new_channel(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_checksum_func_open_channel(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_func_open_channel_from_"
+        "keys"] = jsi::Function::createFromHostFunction(
+      rt,
+      jsi::PropNameID::forAscii(rt, "ubrn_uniffi_veruszsupportmobile_checksum_"
+                                    "func_open_channel_from_keys"),
+      0,
+      [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+             const jsi::Value *args, size_t count) -> jsi::Value {
+        return this
+            ->cpp_uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys(
+                rt, thisVal, args, count);
+      });
   props["ubrn_uniffi_veruszsupportmobile_checksum_func_z_get_encryption_"
         "address"] = jsi::Function::createFromHostFunction(
       rt,
@@ -1750,6 +1938,67 @@ NativeVeruszsupportmobile::NativeVeruszsupportmobile(
             ->cpp_uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address(
                 rt, thisVal, args, count);
       });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_method_channel_address"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(rt, "ubrn_uniffi_veruszsupportmobile_"
+                                        "checksum_method_channel_address"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_checksum_method_channel_address(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_method_channel_close"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt,
+              "ubrn_uniffi_veruszsupportmobile_checksum_method_channel_close"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_checksum_method_channel_close(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_method_channel_decrypt_"
+        "data"] = jsi::Function::createFromHostFunction(
+      rt,
+      jsi::PropNameID::forAscii(rt, "ubrn_uniffi_veruszsupportmobile_checksum_"
+                                    "method_channel_decrypt_data"),
+      0,
+      [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+             const jsi::Value *args, size_t count) -> jsi::Value {
+        return this
+            ->cpp_uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data(
+                rt, thisVal, args, count);
+      });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_method_channel_export_ivk"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(rt, "ubrn_uniffi_veruszsupportmobile_"
+                                        "checksum_method_channel_export_ivk"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_checksum_method_channel_export_ivk(
+                    rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_veruszsupportmobile_checksum_method_channel_export_ssk"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(rt, "ubrn_uniffi_veruszsupportmobile_"
+                                        "checksum_method_channel_export_ssk"),
+          0,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_veruszsupportmobile_checksum_method_channel_export_ssk(
+                    rt, thisVal, args, count);
+          });
   props["ubrn_ffi_veruszsupportmobile_uniffi_contract_version"] =
       jsi::Function::createFromHostFunction(
           rt,
@@ -1760,6 +2009,18 @@ NativeVeruszsupportmobile::NativeVeruszsupportmobile(
                  const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_ffi_veruszsupportmobile_uniffi_contract_version(
                 rt, thisVal, args, count);
+          });
+  props["ubrn_uniffi_internal_fn_method_channel_ffi__bless_pointer"] =
+      jsi::Function::createFromHostFunction(
+          rt,
+          jsi::PropNameID::forAscii(
+              rt, "ubrn_uniffi_internal_fn_method_channel_ffi__bless_pointer"),
+          1,
+          [this](jsi::Runtime &rt, const jsi::Value &thisVal,
+                 const jsi::Value *args, size_t count) -> jsi::Value {
+            return this
+                ->cpp_uniffi_internal_fn_method_channel_ffi__bless_pointer(
+                    rt, thisVal, args, count);
           });
 
   // `rustbuffer_alloc(n)` -> Uint8Array view over Rust-owned memory of capacity
@@ -1934,8 +2195,141 @@ jsi::Value NativeVeruszsupportmobile::
   return uniffi_jsi::Bridging<std::string>::read_string_from_buffer(
       rt, args[0], args[1], args[2]);
 }
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_internal_fn_method_channel_ffi__bless_pointer(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto pointer =
+      uniffi_jsi::Bridging<uint64_t>::fromJs(rt, callInvoker, args[0]);
+  auto static destructor = [](uint64_t p) {
+    RustCallStatus status = {0};
+    uniffi_veruszsupportmobile_fn_free_channel(p, &status);
+  };
+  auto ptrObj =
+      std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
+  auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
+  return jsi::Value(rt, obj);
+}
 
 // Methods calling directly into the uniffi generated C API of the Rust crate.
+jsi::Value
+NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_fn_clone_channel(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_clone_channel(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker,
+                                                         value);
+}
+jsi::Value
+NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_fn_free_channel(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  uniffi_veruszsupportmobile_fn_free_channel(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return jsi::Value::undefined();
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_fn_method_channel_address(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_method_channel_address(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::veruszsupportmobile::Bridging<RustBuffer>::toJs(
+      rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_fn_method_channel_close(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  uniffi_veruszsupportmobile_fn_method_channel_close(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return jsi::Value::undefined();
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_fn_method_channel_decrypt_data(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_method_channel_decrypt_data(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[1]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[2]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::veruszsupportmobile::Bridging<RustBuffer>::toJs(
+      rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_fn_method_channel_export_ivk(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_method_channel_export_ivk(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::veruszsupportmobile::Bridging<RustBuffer>::toJs(
+      rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_fn_method_channel_export_ssk(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_method_channel_export_ssk(
+      uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker,
+                                                        args[0]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[1]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[2]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi::veruszsupportmobile::Bridging<RustBuffer>::toJs(
+      rt, callInvoker, value);
+}
 jsi::Value
 NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_fn_func_decrypt_data(
     jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
@@ -2002,6 +2396,63 @@ NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_fn_func_limits(
   return uniffi::veruszsupportmobile::Bridging<RustBuffer>::toJs(
       rt, callInvoker, value);
 }
+jsi::Value
+NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_fn_func_new_channel(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_func_new_channel(&status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker,
+                                                         value);
+}
+jsi::Value
+NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_fn_func_open_channel(
+    jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+    size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_func_open_channel(
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[0]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[1]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[2]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[3]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[4]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[5]),
+      &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker,
+                                                         value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_fn_func_open_channel_from_keys(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  RustCallStatus status =
+      uniffi::veruszsupportmobile::Bridging<RustCallStatus>::rustSuccess(rt);
+  auto value = uniffi_veruszsupportmobile_fn_func_open_channel_from_keys(
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[0]),
+      uniffi::veruszsupportmobile::Bridging<RustBuffer>::fromJs(rt, callInvoker,
+                                                                args[1]),
+      uniffi_jsi::Bridging<int8_t>::fromJs(rt, callInvoker, args[2]), &status);
+  uniffi::veruszsupportmobile::Bridging<RustCallStatus>::copyIntoJs(
+      rt, callInvoker, status, args[count - 1]);
+
+  return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker,
+                                                         value);
+}
 jsi::Value NativeVeruszsupportmobile::
     cpp_uniffi_veruszsupportmobile_fn_func_z_get_encryption_address(
         jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
@@ -2061,11 +2512,77 @@ NativeVeruszsupportmobile::cpp_uniffi_veruszsupportmobile_checksum_func_limits(
   return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_func_new_channel(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value = uniffi_veruszsupportmobile_checksum_func_new_channel();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_func_open_channel(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value = uniffi_veruszsupportmobile_checksum_func_open_channel();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value =
+      uniffi_veruszsupportmobile_checksum_func_open_channel_from_keys();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
     cpp_uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address(
         jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
         size_t count) {
   auto value =
       uniffi_veruszsupportmobile_checksum_func_z_get_encryption_address();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_method_channel_address(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value = uniffi_veruszsupportmobile_checksum_method_channel_address();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_method_channel_close(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value = uniffi_veruszsupportmobile_checksum_method_channel_close();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value =
+      uniffi_veruszsupportmobile_checksum_method_channel_decrypt_data();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_method_channel_export_ivk(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value = uniffi_veruszsupportmobile_checksum_method_channel_export_ivk();
+
+  return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeVeruszsupportmobile::
+    cpp_uniffi_veruszsupportmobile_checksum_method_channel_export_ssk(
+        jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args,
+        size_t count) {
+  auto value = uniffi_veruszsupportmobile_checksum_method_channel_export_ssk();
 
   return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }

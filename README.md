@@ -140,6 +140,92 @@ This wraps the descriptor the way the daemon's `signdata` does
 `decryptDescriptor` opens what the daemon encrypts. A salt you set is used as
 it is and must be 32 bytes; without one, a fresh one is made.
 
+### Channels: keys that stay in Rust
+
+`zGetEncryptionAddress` hands the ivk to JavaScript. A channel keeps it in
+Rust instead: the app holds a handle and only ever gets the address and the
+data it decrypts.
+
+```ts
+import {newChannel, openChannel, openChannelFromKeys, withChannel} from 'veruszsupportlib'
+
+// One-time reply: the random seed is made, used and wiped in Rust
+const channel = await newChannel()
+channel.address // 43 bytes, safe to share: send it with your request
+const reply = await channel.decryptDescriptor(response.descriptor)
+// closed by itself after that first successful decrypt
+
+// Keys the app already holds, closed when the function ends, even on a throw
+const message = await withChannel(openChannelFromKeys({ivk, address}), chat =>
+  chat.decryptDescriptor(descriptor),
+)
+
+// Wallets that hold the seed: the same inputs as zGetEncryptionAddress,
+// without returnSecret
+const mine = await openChannel({seed, fromId, toId: 'alice@', system: 'VRSCTEST'})
+mine.close() // wipes the ivk; later calls fail with InvalidInput
+```
+
+- `newChannel` is for one reply: it closes after its first successful
+  decrypt or `exportSsk`. If one reply needs several, pass `oneShot: false`
+  and call `close()` yourself.
+- `openChannel` and `openChannelFromKeys` stay open until `close()`. Use
+  `withChannel` so it can't be forgotten.
+- `openChannelFromKeys` refuses a pair that doesn't belong together, and wipes
+  the ivk it was given, even when it refuses it.
+- A channel that is never closed is wiped when JavaScript collects it, at a
+  time the garbage collector picks.
+
+#### App encryption keys
+
+A wallet answers an `AppEncryptionRequest` with keys for your app, encrypted
+to the reply address. `openAppEncryptionKeys` opens that answer straight into
+a channel, so the app never holds the keys:
+
+```ts
+const reply = await newChannel()
+// ...send reply.address in the request, wait for the wallet's answer...
+const app = await reply.openAppEncryptionKeys(answer.descriptor)
+app.address // the app's encryption address, safe to share
+await app.decryptDescriptor(message.descriptor)
+```
+
+Every decrypted byte of the answer, the ivk and any extended keys with it,
+is wiped before `openAppEncryptionKeys` returns.
+
+#### Keys the app must store
+
+The ivk can only come back out of a channel opened with `extractable: true`.
+Leave it off unless the app stores the keys, so exporting is a choice made in
+one place:
+
+```ts
+const app = await reply.openAppEncryptionKeys(answer.descriptor, {extractable: true})
+const keys = await app.exportKeys() // only when the user stores them
+save(keys)
+keys.ivk.fill(0) // wipe the copy once it's stored
+
+// next start: from storage back into a channel, which wipes the loaded ivk
+const restored = await openChannelFromKeys(load())
+```
+
+#### Sharing one message (ssk)
+
+Every message is encrypted with its own key, its ssk. A channel can give out
+the ssk of a message it received, to share that one message (with a
+moderator, say) without the ivk, which opens every message:
+
+```ts
+const ssk = await app.exportDescriptorSsk(message.descriptor)
+// send the ssk with the message; the other side opens just that one
+const shared = await decryptDescriptor({descriptor: message.descriptor, ssk})
+```
+
+A channel only makes the ssk of a message it opens itself.
+`exportSsk({encryptedData, epk})` does the same for bytes, opened with
+`decryptData({encryptedData, ssk})`. The sender gets the same key from
+`encryptData` or `encryptDescriptor` with `returnSsk: true`.
+
 ### Limits
 
 ```ts
@@ -167,8 +253,8 @@ try {
 
 | `kind` | Means | Examples |
 |---|---|---|
-| `InvalidInput` | The arguments were rejected before any cryptography ran. The call must change. | `seed or spendingKey is required`, `seed must be 32 or 64 bytes`, `hdIndex can only be used with seed`, `fromId must be exactly 20 bytes`, `epk is required with ivk`, `ivk and ssk cannot both be set`, `system is required when toId is a name@`, `system must be VRSC or VRSCTEST`, `returnSecret must be a boolean` |
-| `Crypto` | The cryptography failed: a key that isn't valid, the wrong key or a changed ciphertext, or the decrypted data isn't a DataDescriptor. | `Decryption failed. Key or ciphertext may be incorrect.`, `decrypted data has no DataDescriptor` |
+| `InvalidInput` | The arguments were rejected before any cryptography ran. The call must change. | `seed or spendingKey is required`, `seed must be 32 or 64 bytes`, `hdIndex can only be used with seed`, `fromId must be exactly 20 bytes`, `epk is required with ivk`, `ivk and ssk cannot both be set`, `system is required when toId is a name@`, `system must be VRSC or VRSCTEST`, `returnSecret must be a boolean`, `channel is closed`, `channel is not extractable` |
+| `Crypto` | The cryptography failed: a key that isn't valid, the wrong key or a changed ciphertext, or the decrypted data isn't a DataDescriptor. | `Decryption failed. Key or ciphertext may be incorrect.`, `decrypted data has no DataDescriptor`, `decrypted data is not app encryption keys`, `ivk and address do not belong together` |
 
 Anything else, such as a crash inside Rust, is thrown as it is: it is a bug,
 not a result.
@@ -199,8 +285,21 @@ Indices reach Rust as plain JavaScript numbers and are checked there, so
   dropped, and the React Native engine wipes its own copies once Rust has
   them. The records that carry keys out of Rust have no `Debug`, so they can't
   be printed by mistake.
+- A channel keeps its ivk in Rust: JavaScript only gets it back from
+  `exportKeys()`, on a channel opened `extractable`, and an ssk from
+  `exportSsk` opens one message only. Prefer channels to
+  `zGetEncryptionAddress` when the app only decrypts.
+- On Android and iOS a channel's ivk is in native memory, out of
+  JavaScript's reach. On the web it is in the WebAssembly memory of the page:
+  safe from logs, app state and error reports, but not from code already
+  running in the page.
 - Decrypted bytes are untrusted until they parse: anyone can encrypt to a
   public address.
+- A channel doesn't tell you who sent a message, since anyone can encrypt to
+  its address. Check the sender's signature (a wallet signs its
+  GenericResponse) before trusting what it decrypts, including the keys
+  `openAppEncryptionKeys` opens. A one-shot channel is used up by the first
+  message that decrypts, whoever sent it.
 - Salts and ephemeral keys come from the operating system's random source on
   Android and iOS, and from `crypto.getRandomValues` on the web.
 - The Rust runs on the calling thread, on every platform. One decrypt takes

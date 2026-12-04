@@ -6,6 +6,7 @@
 //! directly.
 
 use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use secrecy::{ExposeSecret, SecretVec};
 use veruszsupportcore::limits::LIMITS;
@@ -185,4 +186,122 @@ pub fn decrypt_data(
     )?;
 
     Ok(decrypted.expose_secret().clone())
+}
+
+/// A channel whose ivk stays in Rust: React Native gets the address and the
+/// data it decrypts, never the key.
+#[derive(uniffi::Object)]
+pub struct Channel {
+    // uniffi hands out shared references only, so close() needs the Mutex to
+    // change the channel.
+    inner: Mutex<veruszsupportcore::Channel>,
+}
+
+impl Channel {
+    fn new(inner: veruszsupportcore::Channel) -> Arc<Self> {
+        Arc::new(Self {
+            inner: Mutex::new(inner),
+        })
+    }
+
+    /// The channel, even if a call panicked while holding it: a panic leaves
+    /// it as it was, open or closed.
+    fn lock(&self) -> MutexGuard<'_, veruszsupportcore::Channel> {
+        self.inner.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+#[uniffi::export]
+impl Channel {
+    /// The address to encrypt to. It is public, so it is safe to share.
+    pub fn address(&self) -> Result<Vec<u8>, VerusZSupportError> {
+        Ok(self.lock().address()?.to_vec())
+    }
+
+    /// Decrypts data sent to the channel's address, with the `epk` it came
+    /// with.
+    pub fn decrypt_data(
+        &self,
+        epk: Vec<u8>,
+        encrypted_data: Vec<u8>,
+    ) -> Result<Vec<u8>, VerusZSupportError> {
+        let decrypted = self
+            .lock()
+            .decrypt_data(&epk, SecretVec::new(encrypted_data))?;
+
+        Ok(decrypted.expose_secret().clone())
+    }
+
+    /// A copy of the ivk, only from a channel opened as extractable.
+    pub fn export_ivk(&self) -> Result<Vec<u8>, VerusZSupportError> {
+        Ok(self.lock().export_ivk()?.expose_secret().to_vec())
+    }
+
+    /// The ssk of one message sent to the channel, which opens only that
+    /// message. The message must open with the channel first.
+    pub fn export_ssk(
+        &self,
+        epk: Vec<u8>,
+        encrypted_data: Vec<u8>,
+    ) -> Result<Vec<u8>, VerusZSupportError> {
+        let ssk = self
+            .lock()
+            .export_ssk(&epk, SecretVec::new(encrypted_data))?;
+
+        Ok(ssk.expose_secret().to_vec())
+    }
+
+    /// Wipes the ivk. Every later call fails with InvalidInput.
+    pub fn close(&self) {
+        self.lock().close();
+    }
+}
+
+/// Opens a channel derived as z_get_encryption_address derives its keys.
+///
+/// The indices are JS numbers, checked in veruszsupportcore before use.
+#[uniffi::export]
+pub fn open_channel(
+    seed: Option<Vec<u8>>,
+    spending_key: Option<Vec<u8>>,
+    hd_index: Option<f64>,
+    encryption_index: Option<f64>,
+    from_id: Option<Vec<u8>>,
+    to_id: Option<Vec<u8>>,
+) -> Result<Arc<Channel>, VerusZSupportError> {
+    let seed = seed.map(SecretVec::new);
+    let spending_key = spending_key.map(SecretVec::new);
+    let hd_index = veruszsupportcore::index_from_js(hd_index, "hdIndex")?;
+    let encryption_index = veruszsupportcore::index_from_js(encryption_index, "encryptionIndex")?;
+
+    let channel = veruszsupportcore::Channel::derive(
+        seed,
+        spending_key,
+        hd_index,
+        encryption_index,
+        from_id.as_deref(),
+        to_id.as_deref(),
+    )?;
+
+    Ok(Channel::new(channel))
+}
+
+/// Opens a channel from an ivk and the address it belongs to. `extractable`
+/// lets export_ivk give the ivk back later.
+#[uniffi::export]
+pub fn open_channel_from_keys(
+    ivk: Vec<u8>,
+    address: Vec<u8>,
+    extractable: bool,
+) -> Result<Arc<Channel>, VerusZSupportError> {
+    let channel =
+        veruszsupportcore::Channel::from_keys(SecretVec::new(ivk), &address, extractable)?;
+
+    Ok(Channel::new(channel))
+}
+
+/// Opens a one-time channel from a random seed that never leaves Rust.
+#[uniffi::export]
+pub fn new_channel() -> Result<Arc<Channel>, VerusZSupportError> {
+    Ok(Channel::new(veruszsupportcore::Channel::random()?))
 }

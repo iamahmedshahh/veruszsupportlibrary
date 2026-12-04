@@ -9,23 +9,28 @@
 //! valid, the wrong key, a changed ciphertext) comes back from verus_zfunc as
 //! `Crypto`.
 
-use sapling_crypto::PaymentAddress;
 use secrecy::{ExposeSecret, Secret, SecretVec};
 
 pub use verus_zfunc::{ChannelKeys, EncryptedPayload};
 
+mod channel;
 mod error;
 mod input;
 pub mod limits;
+mod ssk;
 
+pub use channel::Channel;
 pub use error::VerusZSupportError;
 pub use input::index_from_js;
 
 use error::{crypto_error, invalid_input, too_long};
-use input::{check_index, public_array, secret_array};
+use input::{
+    check_encrypted_data, check_index, has_canonical_ask, payment_address, public_array,
+    secret_array,
+};
 use limits::{
-    EPK_BYTES, IDENTITY_ID_BYTES, IVK_BYTES, MAX_PAYLOAD_BYTES, PAYMENT_ADDRESS_BYTES, SALT_BYTES,
-    SEED_LENGTHS, SPENDING_KEY_BYTES, SSK_BYTES, TAG_BYTES,
+    EPK_BYTES, IDENTITY_ID_BYTES, IVK_BYTES, MAX_PAYLOAD_BYTES, SALT_BYTES, SEED_LENGTHS,
+    SPENDING_KEY_BYTES, SSK_BYTES,
 };
 
 /// Derives the Sapling channel keys used for encryption and decryption, as
@@ -65,6 +70,14 @@ pub fn z_get_encryption_address(
     let spending_key: Option<Secret<[u8; SPENDING_KEY_BYTES]>> = spending_key
         .map(|bytes| secret_array(&bytes, "spendingKey"))
         .transpose()?;
+    if spending_key
+        .as_ref()
+        .is_some_and(|key| !has_canonical_ask(key))
+    {
+        // verus_zfunc's own message for a key it can't parse, so every
+        // malformed key fails the same way.
+        return Err(crypto_error("Failed to parse spending key"));
+    }
     let from_id: Option<[u8; IDENTITY_ID_BYTES]> = from_id
         .map(|bytes| public_array(bytes, "fromId"))
         .transpose()?;
@@ -98,9 +111,7 @@ pub fn encrypt_data(
     data: SecretVec<u8>,
     return_ssk: bool,
 ) -> Result<EncryptedPayload, VerusZSupportError> {
-    let address: [u8; PAYMENT_ADDRESS_BYTES] = public_array(address, "address")?;
-    let payment_address = PaymentAddress::from_bytes(&address)
-        .ok_or_else(|| invalid_input("address is not a valid Sapling payment address"))?;
+    let payment_address = payment_address(address)?;
 
     if data.expose_secret().len() > MAX_PAYLOAD_BYTES {
         return Err(too_long("data", MAX_PAYLOAD_BYTES));
@@ -129,17 +140,7 @@ pub fn decrypt_data(
     if ivk.is_some() && epk.is_none() {
         return Err(invalid_input("epk is required with ivk"));
     }
-
-    // A ciphertext is at least its tag; anything shorter was never one.
-    let length = encrypted_data.expose_secret().len();
-    if length < TAG_BYTES {
-        return Err(invalid_input(format!(
-            "encryptedData must be at least {TAG_BYTES} bytes"
-        )));
-    }
-    if length > MAX_PAYLOAD_BYTES + TAG_BYTES {
-        return Err(too_long("encryptedData", MAX_PAYLOAD_BYTES + TAG_BYTES));
-    }
+    check_encrypted_data(&encrypted_data)?;
 
     let ivk: Option<Secret<[u8; IVK_BYTES]>> =
         ivk.map(|bytes| secret_array(&bytes, "ivk")).transpose()?;

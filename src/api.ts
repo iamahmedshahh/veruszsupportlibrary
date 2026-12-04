@@ -2,9 +2,11 @@
  * The calls apps make.
  */
 import {engine} from './engine'
+import {type ChannelArgs} from './engine.types'
 import {checkSystem, resolveIdentity} from './identity'
 import {
   type ChannelKeys,
+  type ChannelParams,
   type DecryptParams,
   type DerivationParams,
   type EncryptedPayload,
@@ -30,8 +32,19 @@ export function limits(): Limits {
 export async function zGetEncryptionAddress(
   params: DerivationParams,
 ): Promise<ChannelKeys> {
-  const system = checkSystem(params.system)
   return engine.zGetEncryptionAddress({
+    ...derivationArgs(params),
+    returnSecret: checkFlag(params.returnSecret, 'returnSecret'),
+  })
+}
+
+/**
+ * Type checks what keys are derived from and resolves fromId and toId to
+ * bytes. Shared with openChannel, so both take the same inputs.
+ */
+export function derivationArgs(params: ChannelParams): ChannelArgs {
+  const system = checkSystem(params.system)
+  return {
     seed: checkOptionalBytes(params.seed, 'seed'),
     spendingKey: checkOptionalBytes(params.spendingKey, 'spendingKey'),
     hdIndex: checkOptionalNumber(params.hdIndex, 'hdIndex'),
@@ -41,8 +54,7 @@ export async function zGetEncryptionAddress(
     ),
     fromId: resolveIdentity(params.fromId, system, 'fromId'),
     toId: resolveIdentity(params.toId, system, 'toId'),
-    returnSecret: checkFlag(params.returnSecret, 'returnSecret'),
-  })
+  }
 }
 
 /** Encrypts bytes to a Sapling payment address. */

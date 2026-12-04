@@ -76,37 +76,96 @@ export async function decryptDescriptor(
   params: DecryptDescriptorParams,
 ): Promise<DataDescriptor> {
   const {descriptor, ivk, ssk} = params
+  return openDescriptor(descriptor, encrypted =>
+    decryptData({...encrypted, ivk, ssk}),
+  )
+}
+
+/** A descriptor's encrypted objectdata, and the epk it came with. */
+export interface EncryptedMessage {
+  encryptedData: Uint8Array
+  epk: Uint8Array | undefined
+}
+
+/** Decrypts a descriptor's objectdata: with the app's key, or a channel's. */
+export type Decrypt = (encrypted: EncryptedMessage) => Promise<Uint8Array>
+
+/** The encrypted part of a descriptor, for decrypting it or its ssk. */
+export function encryptedMessage(descriptor: DataDescriptor): EncryptedMessage {
   if (!descriptor?.objectdata?.length) {
     throw invalidInput('descriptor has no objectdata')
   }
+  return {encryptedData: descriptor.objectdata, epk: descriptor.epk}
+}
 
-  const plaintext = await decryptData({
-    encryptedData: descriptor.objectdata,
-    epk: descriptor.epk,
-    ivk,
-    ssk,
-  })
+/**
+ * Decrypts an encrypted DataDescriptor with `decrypt` and returns the
+ * descriptor inside. decryptDescriptor passes the app's key; a Channel passes
+ * its own. The descriptor points into the decrypted bytes, so they are left
+ * for the caller and not wiped.
+ */
+export async function openDescriptor(
+  descriptor: DataDescriptor,
+  decrypt: Decrypt,
+): Promise<DataDescriptor> {
+  return (await readDescriptor(descriptor, decrypt)).inner
+}
 
-  // The plaintext is the daemon's wrapper. Anyone can encrypt to an address,
-  // so it is untrusted until it parses.
+/**
+ * Like openDescriptor, but hands the descriptor to `use` and wipes the
+ * decrypted bytes when `use` finishes, whether it returns or throws. For
+ * secrets the app must not keep: nothing read from them outlives the call.
+ */
+export async function withOpenedDescriptor<T>(
+  descriptor: DataDescriptor,
+  decrypt: Decrypt,
+  use: (inner: DataDescriptor) => T | Promise<T>,
+): Promise<T> {
+  const {inner, bytes} = await readDescriptor(descriptor, decrypt)
+  try {
+    return await use(inner)
+  } finally {
+    bytes.fill(0)
+  }
+}
+
+/**
+ * Decrypts and parses. Returns the descriptor and the one copy of the
+ * plaintext it points into. Anyone can encrypt to an address, so the
+ * plaintext is untrusted until it parses, and wiped if it doesn't.
+ */
+async function readDescriptor(
+  descriptor: DataDescriptor,
+  decrypt: Decrypt,
+): Promise<{inner: DataDescriptor; bytes: Buffer}> {
+  const plaintext = await decrypt(encryptedMessage(descriptor))
   const bytes = Buffer.from(plaintext)
   plaintext.fill(0)
 
+  try {
+    return {inner: unwrapDescriptor(bytes), bytes}
+  } catch (error) {
+    bytes.fill(0)
+    throw error
+  }
+}
+
+/**
+ * The descriptor in the daemon's wrapper: the entry under DataDescriptorKey,
+ * where the daemon puts it.
+ */
+function unwrapDescriptor(bytes: Buffer): DataDescriptor {
   const wrapper = new VdxfUniValue()
   try {
-    wrapper.fromBuffer(Buffer.from(bytes), 0)
+    wrapper.fromBuffer(bytes, 0)
   } catch {
-    plaintext.fill(0)
     throw cryptoError('decrypted data is malformed')
   }
 
-  // The descriptor is the entry under DataDescriptorKey, where the daemon
-  // puts it.
   const found = wrapper.values
     .map(value => value[DataDescriptorKey.vdxfid])
     .find((value): value is DataDescriptor => value instanceof DataDescriptor)
   if (!found) {
-    plaintext.fill(0)
     throw cryptoError('decrypted data has no DataDescriptor')
   }
   return found

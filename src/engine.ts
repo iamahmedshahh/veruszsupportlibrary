@@ -3,16 +3,20 @@
  * Bundlers and Node pick this file; React Native picks engine.native.ts.
  */
 import {
+  type Channel as WasmChannel,
   decrypt_data,
   encrypt_data,
   fresh_salt,
   initSync,
   limits as wasmLimits,
+  new_channel,
+  open_channel,
+  open_channel_from_keys,
   z_get_encryption_address,
 } from 'veruszsupportweb'
 import wasmUrl from 'veruszsupportweb/veruszsupportweb_bg.wasm?url'
 
-import {type Engine} from './engine.types'
+import {type Engine, type EngineChannel} from './engine.types'
 import {isVerusZSupportErrorKind, VerusZSupportError} from './errors'
 import {type Limits} from './types'
 
@@ -52,6 +56,25 @@ function call<T>(run: () => T): T {
   }
 }
 
+/**
+ * Gives a channel from the WebAssembly the engine's shape. close() wipes the
+ * ivk at once, and the rest of the Rust object is freed when JavaScript
+ * collects it (wasm-bindgen registers it for that). Calling free() here
+ * instead would make any later call fail with a null-pointer error rather
+ * than "channel is closed".
+ */
+function wrapChannel(channel: WasmChannel): EngineChannel {
+  return {
+    address: () => call(() => channel.address()),
+    decryptData: args =>
+      call(() => channel.decrypt_data(args.epk, args.encryptedData)),
+    exportIvk: () => call(() => channel.export_ivk()),
+    exportSsk: args =>
+      call(() => channel.export_ssk(args.epk, args.encryptedData)),
+    close: () => call(() => channel.close()),
+  }
+}
+
 export const engine: Engine = {
   limits: () => call(() => wasmLimits() as Limits),
 
@@ -88,4 +111,27 @@ export const engine: Engine = {
 
   decryptData: args =>
     call(() => decrypt_data(args.ivk, args.epk, args.encryptedData, args.ssk)),
+
+  openChannel: args =>
+    wrapChannel(
+      call(() =>
+        open_channel(
+          args.seed,
+          args.spendingKey,
+          args.hdIndex,
+          args.encryptionIndex,
+          args.fromId,
+          args.toId,
+        ),
+      ),
+    ),
+
+  openChannelFromKeys: args =>
+    wrapChannel(
+      call(() =>
+        open_channel_from_keys(args.ivk, args.address, args.extractable),
+      ),
+    ),
+
+  newChannel: () => wrapChannel(call(() => new_channel())),
 }

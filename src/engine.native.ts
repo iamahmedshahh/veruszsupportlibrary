@@ -5,7 +5,7 @@
  */
 import * as native from '@veruszsupportlib/react-native-veruszsupport'
 
-import {type Engine} from './engine.types'
+import {type Engine, type EngineChannel} from './engine.types'
 import {isVerusZSupportErrorKind, VerusZSupportError} from './errors'
 
 /**
@@ -49,6 +49,39 @@ function call<T>(run: () => T): T {
     return run()
   } catch (error) {
     throw toLibraryError(error)
+  }
+}
+
+/**
+ * Gives a channel from the native bindings the engine's shape. close() wipes
+ * the ivk at once, and the rest of the Rust object is freed when JavaScript
+ * collects it (uniffi registers it for that). Calling uniffiDestroy() here
+ * instead would make any later call fail inside uniffi rather than with
+ * "channel is closed".
+ */
+function wrapChannel(channel: native.ChannelLike): EngineChannel {
+  return {
+    address: () => new Uint8Array(call(() => channel.address())),
+    decryptData: args =>
+      new Uint8Array(
+        call(() =>
+          channel.decryptData(
+            toArrayBuffer(args.epk),
+            toArrayBuffer(args.encryptedData),
+          ),
+        ),
+      ),
+    exportIvk: () => new Uint8Array(call(() => channel.exportIvk())),
+    exportSsk: args =>
+      new Uint8Array(
+        call(() =>
+          channel.exportSsk(
+            toArrayBuffer(args.epk),
+            toArrayBuffer(args.encryptedData),
+          ),
+        ),
+      ),
+    close: () => call(() => channel.close()),
   }
 }
 
@@ -116,4 +149,44 @@ export const engine: Engine = {
       wipe(ivk, ssk)
     }
   },
+
+  openChannel: args => {
+    const seed = toArrayBuffer(args.seed)
+    const spendingKey = toArrayBuffer(args.spendingKey)
+    try {
+      return wrapChannel(
+        call(() =>
+          native.openChannel(
+            seed,
+            spendingKey,
+            args.hdIndex,
+            args.encryptionIndex,
+            toArrayBuffer(args.fromId),
+            toArrayBuffer(args.toId),
+          ),
+        ),
+      )
+    } finally {
+      wipe(seed, spendingKey)
+    }
+  },
+
+  openChannelFromKeys: args => {
+    const ivk = toArrayBuffer(args.ivk)
+    try {
+      return wrapChannel(
+        call(() =>
+          native.openChannelFromKeys(
+            ivk,
+            toArrayBuffer(args.address),
+            args.extractable,
+          ),
+        ),
+      )
+    } finally {
+      wipe(ivk)
+    }
+  },
+
+  newChannel: () => wrapChannel(call(() => native.newChannel())),
 }

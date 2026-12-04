@@ -171,3 +171,114 @@ pub fn decrypt_data(
 
     Ok(Uint8Array::from(decrypted.expose_secret().as_slice()))
 }
+
+/// A channel whose ivk stays in Rust: JavaScript gets the address and the
+/// data it decrypts, never the key.
+#[wasm_bindgen]
+pub struct Channel {
+    inner: veruszsupportcore::Channel,
+}
+
+#[wasm_bindgen]
+impl Channel {
+    /// The address to encrypt to. It is public, so it is safe to share.
+    pub fn address(&self) -> Result<Uint8Array, JsValue> {
+        let address = self.inner.address().map_err(to_js_error)?;
+        Ok(Uint8Array::from(address.as_slice()))
+    }
+
+    /// Decrypts data sent to the channel's address, with the `epk` it came
+    /// with.
+    pub fn decrypt_data(
+        &self,
+        epk: Uint8Array,
+        encrypted_data: Uint8Array,
+    ) -> Result<Uint8Array, JsValue> {
+        let decrypted = self
+            .inner
+            .decrypt_data(&epk.to_vec(), secret_bytes(encrypted_data))
+            .map_err(to_js_error)?;
+
+        Ok(Uint8Array::from(decrypted.expose_secret().as_slice()))
+    }
+
+    /// A copy of the ivk, only from a channel opened as extractable.
+    pub fn export_ivk(&self) -> Result<Uint8Array, JsValue> {
+        let ivk = self.inner.export_ivk().map_err(to_js_error)?;
+        Ok(Uint8Array::from(ivk.expose_secret().as_slice()))
+    }
+
+    /// The ssk of one message sent to the channel, which opens only that
+    /// message. The message must open with the channel first.
+    pub fn export_ssk(
+        &self,
+        epk: Uint8Array,
+        encrypted_data: Uint8Array,
+    ) -> Result<Uint8Array, JsValue> {
+        let ssk = self
+            .inner
+            .export_ssk(&epk.to_vec(), secret_bytes(encrypted_data))
+            .map_err(to_js_error)?;
+
+        Ok(Uint8Array::from(ssk.expose_secret().as_slice()))
+    }
+
+    /// Wipes the ivk. Every later call fails with InvalidInput.
+    pub fn close(&mut self) {
+        self.inner.close();
+    }
+}
+
+/// Opens a channel derived as z_get_encryption_address derives its keys.
+///
+/// The indices are JS numbers, checked in veruszsupportcore before use.
+#[wasm_bindgen]
+pub fn open_channel(
+    seed: Option<Uint8Array>,
+    spending_key: Option<Uint8Array>,
+    hd_index: Option<f64>,
+    encryption_index: Option<f64>,
+    from_id: Option<Uint8Array>,
+    to_id: Option<Uint8Array>,
+) -> Result<Channel, JsValue> {
+    let hd_index = veruszsupportcore::index_from_js(hd_index, "hdIndex").map_err(to_js_error)?;
+    let encryption_index = veruszsupportcore::index_from_js(encryption_index, "encryptionIndex")
+        .map_err(to_js_error)?;
+    let from_id = from_id.map(|bytes| bytes.to_vec());
+    let to_id = to_id.map(|bytes| bytes.to_vec());
+
+    let inner = veruszsupportcore::Channel::derive(
+        seed.map(secret_bytes),
+        spending_key.map(secret_bytes),
+        hd_index,
+        encryption_index,
+        from_id.as_deref(),
+        to_id.as_deref(),
+    )
+    .map_err(to_js_error)?;
+
+    Ok(Channel { inner })
+}
+
+/// Opens a channel from an ivk and the address it belongs to. `extractable`
+/// lets export_ivk give the ivk back later.
+#[wasm_bindgen]
+pub fn open_channel_from_keys(
+    ivk: Uint8Array,
+    address: Uint8Array,
+    extractable: bool,
+) -> Result<Channel, JsValue> {
+    let inner =
+        veruszsupportcore::Channel::from_keys(secret_bytes(ivk), &address.to_vec(), extractable)
+            .map_err(to_js_error)?;
+
+    Ok(Channel { inner })
+}
+
+/// Opens a one-time channel from a random seed that never leaves Rust.
+#[wasm_bindgen]
+pub fn new_channel() -> Result<Channel, JsValue> {
+    let inner = veruszsupportcore::Channel::random().map_err(to_js_error)?;
+
+    Ok(Channel { inner })
+}
